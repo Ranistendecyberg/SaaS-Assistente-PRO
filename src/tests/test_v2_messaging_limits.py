@@ -211,6 +211,8 @@ class MessagingTests(unittest.TestCase):
             diagnostic_panel=MagicMock(),
             btn_diagnostic_send=MagicMock(),
             diagnostic_status=MagicMock(),
+            btn_toggle_diagnostic=MagicMock(),
+            diagnostic_phone=MagicMock(),
         )
         screen.diagnostic_panel.isVisible.return_value = False
         WhatsAppScreen.toggle_diagnostic_panel(screen)

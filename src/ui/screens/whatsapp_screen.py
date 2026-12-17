@@ -57,6 +57,22 @@ class WhatsAppScreen(QWidget):
         header_layout.addWidget(btn_reload)
         layout.addLayout(header_layout)
 
+        diagnostic_access = QHBoxLayout()
+        diagnostic_hint = QLabel("Diagnóstico: envie uma mensagem para um número de teste informado por você.")
+        diagnostic_hint.setWordWrap(True)
+        diagnostic_hint.setStyleSheet("color: #64748B; font-size: 12px;")
+        diagnostic_access.addWidget(diagnostic_hint, 1)
+        self.btn_toggle_diagnostic = QPushButton("🧪 Abrir teste de envio")
+        self.btn_toggle_diagnostic.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_toggle_diagnostic.setToolTip("Requer autorização no Gerador Admin e senha administrativa. Atalho: Ctrl+Shift+D.")
+        self.btn_toggle_diagnostic.setStyleSheet(
+            "QPushButton { background: #7C3AED; color: white; font-weight: bold; border: none; border-radius: 6px; padding: 10px 16px; }"
+            "QPushButton:hover { background: #6D28D9; }"
+        )
+        self.btn_toggle_diagnostic.clicked.connect(self.toggle_diagnostic_panel)
+        diagnostic_access.addWidget(self.btn_toggle_diagnostic)
+        layout.addLayout(diagnostic_access)
+
         self.diagnostic_panel = QFrame()
         self.diagnostic_panel.setStyleSheet(
             "QFrame { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; }"
@@ -64,20 +80,33 @@ class WhatsAppScreen(QWidget):
             "QLineEdit, QTextEdit { background: white; color: #0F172A; border: 1px solid #93C5FD; border-radius: 6px; padding: 7px; }"
         )
         diagnostic_layout = QVBoxLayout(self.diagnostic_panel)
+        diagnostic_layout.setContentsMargins(14, 12, 14, 12)
+        diagnostic_layout.setSpacing(8)
         diagnostic_title = QLabel("🧪 Teste diagnóstico de envio")
         diagnostic_title.setStyleSheet("font-weight: bold; font-size: 14px;")
         diagnostic_layout.addWidget(diagnostic_title)
         diagnostic_help = QLabel(
-            "Disponível somente durante o diagnóstico de 24 horas. Não altera pesquisas nem consome franquia."
+            "Envia uma mensagem real ao número informado abaixo, independentemente do cliente selecionado na lista. "
+            "Requer diagnóstico autorizado. Não altera pesquisas nem consome franquia."
         )
         diagnostic_help.setWordWrap(True)
         diagnostic_layout.addWidget(diagnostic_help)
         diagnostic_fields = QHBoxLayout()
+        phone_label = QLabel("Número de teste (DDD + celular):")
+        diagnostic_fields.addWidget(phone_label)
         self.diagnostic_phone = QLineEdit()
+        self.diagnostic_phone.setAccessibleName("Número de teste com DDD")
+        phone_label.setBuddy(self.diagnostic_phone)
         self.diagnostic_phone.setPlaceholderText("Número com DDD, por exemplo: 85999999999")
         self.diagnostic_phone.setMaxLength(16)
         diagnostic_fields.addWidget(self.diagnostic_phone, 1)
-        self.btn_diagnostic_send = QPushButton("Executar teste")
+        self.btn_diagnostic_send = QPushButton("Enviar mensagem de teste")
+        self.btn_diagnostic_send.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_diagnostic_send.setStyleSheet(
+            "QPushButton { background: #2563EB; color: white; font-weight: bold; border: none; border-radius: 6px; padding: 10px 14px; }"
+            "QPushButton:hover { background: #1D4ED8; }"
+            "QPushButton:disabled { background: #CBD5E1; color: #64748B; }"
+        )
         self.btn_diagnostic_send.setEnabled(False)
         self.btn_diagnostic_send.clicked.connect(self.send_diagnostic_message)
         diagnostic_fields.addWidget(self.btn_diagnostic_send)
@@ -111,7 +140,7 @@ class WhatsAppScreen(QWidget):
         
         self.web_view.setUrl(QUrl("https://web.whatsapp.com/"))
         browser_layout.addWidget(self.web_view)
-        layout.addWidget(browser_container)
+        layout.addWidget(browser_container, 1)
         
         btn_reload.clicked.connect(self.web_view.reload)
         
@@ -138,6 +167,7 @@ class WhatsAppScreen(QWidget):
         if self.diagnostic_panel.isVisible():
             self.diagnostic_panel.setVisible(False)
             self.btn_diagnostic_send.setEnabled(False)
+            self.btn_toggle_diagnostic.setText("🧪 Abrir teste de envio")
             return
         autorizado, motivo = DeveloperAccessGuard.authorization_status(force=True)
         if not autorizado:
@@ -165,6 +195,8 @@ class WhatsAppScreen(QWidget):
             return
         self.diagnostic_panel.setVisible(True)
         self.btn_diagnostic_send.setEnabled(True)
+        self.btn_toggle_diagnostic.setText("Fechar teste de envio")
+        self.diagnostic_phone.setFocus()
         self.diagnostic_status.setText("✅ Diagnóstico autorizado. Faça somente um envio controlado.")
 
     @staticmethod
@@ -183,6 +215,7 @@ class WhatsAppScreen(QWidget):
         if not autorizado or not self.diagnostic_panel.isVisible():
             self.diagnostic_panel.setVisible(False)
             self.btn_diagnostic_send.setEnabled(False)
+            self.btn_toggle_diagnostic.setText("🧪 Abrir teste de envio")
             QMessageBox.warning(
                 self, "Diagnóstico não autorizado",
                 "Ative novamente o modo desenvolvedor com Ctrl+Shift+D.",

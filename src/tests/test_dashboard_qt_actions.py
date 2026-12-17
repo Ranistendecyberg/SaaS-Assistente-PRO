@@ -91,19 +91,22 @@ class DashboardQtActionsTests(unittest.TestCase):
                 self.html = html
 
         frame = pd.DataFrame({
-            "Loja_Nome": ["Loja A", "Loja B"],
-            "Consultor_Nome": ["Ana", "Bia"],
-            "Mes": ["10/2026", "10/2026"],
-            "Categoria Produto": ["Baixa", "Baixa"],
-            "Loja_Meta": [95.0, 95.0],
-            "Avaliação satisfação geral": [10, 8],
-            "Avaliação satisfação instalações e infra": [10, 8],
+            "Loja_Nome": ["Loja A", "Loja B", "Loja A"],
+            "Consultor_Nome": ["Ana", "Bia", "Ana"],
+            "Mes": ["10/2026", "10/2026", "09/2026"],
+            "Categoria Produto": ["Baixa", "Baixa", "Baixa"],
+            "Loja_Meta": [95.0, 95.0, 95.0],
+            "Avaliação satisfação geral": [10, 8, 8],
+            "Avaliação satisfação instalações e infra": [10, 8, 8],
         })
         with patch.object(DashboardEngine, "__init__", return_value=None), patch.object(DashboardEngine, "load_data", return_value=frame), patch("src.ui.screens.dashboard_screen.QWebEngineView", WebView), patch("src.ui.dashboard_error_guard.record_dashboard_error") as errors:
             screen = DashboardScreen()
-            for store, score in (("Loja A", "100.00%"), ("Loja B", "80.00%")):
+            screen.cb_mes.setCurrentText("10/2026")
+            for store, score in (("Loja A", "100.00%"), ("Loja B", "0.00%")):
                 screen.cb_loja.setCurrentText(store)
-                self.assertIn("TSI " + score + " · 1 respostas", screen.web_view.html)
+                self.assertIn("Top2Box " + score + " · 1 respostas", screen.web_view.html)
+                if store == "Loja A":
+                    self.assertIn("+100.00 p.p. vs. mês anterior", screen.web_view.html)
                 self.assertNotIn("Não foi possível", screen.web_view.html)
             with patch("src.ui.screens.dashboard_screen.QFileDialog.getSaveFileName", return_value=("", "")) as dialog:
                 next(b for b in screen.findChildren(QPushButton) if "PDF" in b.text()).click()

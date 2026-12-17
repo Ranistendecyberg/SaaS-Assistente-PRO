@@ -175,7 +175,16 @@ class ExtractionScreen(QWidget):
         """)
         self.btn_conversar.clicked.connect(self.iniciar_conversa_individual)
 
-        self.btn_testar_link = QPushButton("Gerar link (diagnóstico)")
+        self.btn_testar_link = QPushButton("🔗 Gerar link — sem envio")
+        self.btn_testar_link.setMinimumWidth(220)
+        self.btn_testar_link.setFixedHeight(45)
+        self.btn_testar_link.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_testar_link.setStyleSheet("""
+            QPushButton { background-color: #7C3AED; color: white; font-weight: bold; border-radius: 6px; font-size: 13px; padding: 0 16px; border-bottom: 4px solid #5B21B6; }
+            QPushButton:hover { background-color: #6D28D9; }
+            QPushButton:pressed { margin-top: 4px; border-bottom: none; }
+            QPushButton:disabled { background-color: #94A3B8; border-bottom: 4px solid #64748B; }
+        """)
         self.btn_testar_link.setVisible(False)
         self.btn_testar_link.setToolTip("Consulta a ficha e exibe o link, sem abrir a pesquisa ou enviar mensagem.")
         self.btn_testar_link.clicked.connect(self.gerar_link_diagnostico)

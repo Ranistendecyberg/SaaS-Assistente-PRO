@@ -360,18 +360,18 @@ class DashboardScreen(QWidget):
         mes_em_foco = self.cb_mes.currentText()
         if mes_em_foco == "Todos":
             mes_em_foco = next((m for m, q in reversed(list(zip(self.meses_historico, self.respostas_historico))) if q > 0), "Período selecionado")
-        variacao_tsi = None
+        variacao_top2box = None
         if mes_em_foco in self.meses_historico:
             idx_foco = self.meses_historico.index(mes_em_foco)
-            anteriores = [v for v in self.tsi_historico[:idx_foco] if v is not None]
+            anteriores = [v for v in self.t2b_historico[:idx_foco] if v is not None]
             if anteriores:
-                variacao_tsi = tsi - anteriores[-1]
-        if variacao_tsi is None:
+                variacao_top2box = t2b - anteriores[-1]
+        if variacao_top2box is None:
             variacao_html = '<span class="delta neutral">Sem comparação anterior</span>'
         else:
-            classe_delta = "positive" if variacao_tsi >= 0 else "negative"
-            sinal_delta = "+" if variacao_tsi >= 0 else ""
-            variacao_html = f'<span class="delta {classe_delta}">{sinal_delta}{variacao_tsi:.2f} p.p. vs. mês anterior</span>'
+            classe_delta = "positive" if variacao_top2box >= 0 else "negative"
+            sinal_delta = "+" if variacao_top2box >= 0 else ""
+            variacao_html = f'<span class="delta {classe_delta}">{sinal_delta}{variacao_top2box:.2f} p.p. vs. mês anterior</span>'
         historico_series = {
             'Geral': {'indices': self.tsi_historico, 'top2box': self.t2b_historico, 'quantidades': self.respostas_historico},
             **self.pilares_historico,
@@ -749,7 +749,7 @@ class DashboardScreen(QWidget):
             <div class="focus-header">
                 <div>
                     <div class="focus-eyebrow">Resultado do mês em foco</div>
-                    <div class="focus-title">TSI {tsi:.2f}% · {total_pesquisas} respostas</div>
+                    <div class="focus-title">Top2Box {t2b:.2f}% · {total_pesquisas} respostas</div>
                 </div>
                 <div class="focus-period"><strong>{mes_em_foco}</strong>{variacao_html}</div>
             </div>

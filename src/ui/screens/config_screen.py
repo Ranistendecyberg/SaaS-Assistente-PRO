@@ -8,6 +8,20 @@ from PyQt6.QtCore import Qt
 class ConfigScreen(QWidget):
     def __init__(self):
         super().__init__()
+        self.setStyleSheet("""
+            QLabel { color: #1E293B; }
+            QLineEdit, QListWidget {
+                background-color: white; color: #0F172A;
+                selection-background-color: #2563EB; selection-color: white;
+            }
+            QMessageBox { background-color: #F8FAFC; color: #1E293B; }
+            QMessageBox QLabel { background: transparent; color: #1E293B; }
+            QMessageBox QPushButton {
+                background-color: #2563EB; color: white; border: none;
+                border-radius: 5px; padding: 7px 20px; min-width: 60px;
+            }
+            QMessageBox QPushButton:hover { background-color: #1D4ED8; }
+        """)
         from src.core.paths import get_base_dir
         self.config_path = os.path.join(get_base_dir(), "app_data", "config.json")
         self.config_data = {"lojas": [], "consultores": []}
@@ -157,12 +171,22 @@ class ConfigScreen(QWidget):
         for cons in self.config_data.get("consultores", []):
             self.lista_cons.addItem(f"{cons['nome']} (CPF: {cons['cpf']})")
 
+    def _validate_required_fields(self, fields):
+        for field, message in fields:
+            if not field.text().strip():
+                QMessageBox.warning(self, "Cadastro incompleto", message)
+                field.setFocus()
+                return False
+        return True
+
     def add_loja(self):
         nome = self.in_loja_nome.text().strip()
         cnpj = self.in_loja_cnpj.text().strip()
         meta = self.in_loja_meta_tsi.text().strip()
-        if not nome or not cnpj:
-            QMessageBox.warning(self, "Aviso", "Preencha o Nome e o Código.")
+        if not self._validate_required_fields((
+            (self.in_loja_nome, "Informe o nome da loja."),
+            (self.in_loja_cnpj, "Informe o código da concessionária no myHonda."),
+        )):
             return
         self.config_data.setdefault("lojas", []).append({"nome": nome, "cnpj": cnpj, "meta_tsi": meta})
         self.save_config()
@@ -209,8 +233,10 @@ class ConfigScreen(QWidget):
         nome = self.in_cons_nome.text().strip()
         cpf_raw = self.in_cons_cpf.text().strip()
         
-        if not nome or not cpf_raw:
-            QMessageBox.warning(self, "Aviso", "Preencha o Nome e o CPF.")
+        if not self._validate_required_fields((
+            (self.in_cons_nome, "Informe o nome do consultor."),
+            (self.in_cons_cpf, "Informe o CPF do consultor."),
+        )):
             return
             
         import re
@@ -250,8 +276,10 @@ class ConfigScreen(QWidget):
         nome = self.in_loja_nome.text().strip()
         cnpj = self.in_loja_cnpj.text().strip()
         meta = self.in_loja_meta_tsi.text().strip()
-        if not nome or not cnpj:
-            QMessageBox.warning(self, "Aviso", "Nome e Código são obrigatórios.")
+        if not self._validate_required_fields((
+            (self.in_loja_nome, "Informe o nome da loja."),
+            (self.in_loja_cnpj, "Informe o código da concessionária no myHonda."),
+        )):
             return
             
         if "lojas" not in self.config_data:
@@ -280,8 +308,10 @@ class ConfigScreen(QWidget):
             
         nome = self.in_cons_nome.text().strip()
         cpf = self.in_cons_cpf.text().strip()
-        if not nome or not cpf:
-            QMessageBox.warning(self, "Aviso", "Nome e CPF são obrigatórios.")
+        if not self._validate_required_fields((
+            (self.in_cons_nome, "Informe o nome do consultor."),
+            (self.in_cons_cpf, "Informe o CPF do consultor."),
+        )):
             return
             
         if "consultores" not in self.config_data:
