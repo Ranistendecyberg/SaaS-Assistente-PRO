@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.core.supabase_desktop import DesktopBackendError, friendly_desktop_error
+from src.core.additional_release import invoice_proration_text
 
 
 class _BillingTask(QThread):
@@ -375,7 +376,7 @@ class BillingDialog(QDialog):
             if pending:
                 try:
                     invoice_amount = Decimal(str(invoices[0].get("total_amount") or 0))
-                    current_amount = Decimal(str(self._estimated_amount))
+                    current_amount = Decimal(str(self._estimated_amount)) + Decimal(str(invoices[0].get("proration_amount") or 0))
                 except (InvalidOperation, ValueError, TypeError):
                     invoice_amount = current_amount = Decimal("0")
                 if self._estimated_amount is not None and invoice_amount != current_amount:
@@ -460,7 +461,7 @@ class BillingDialog(QDialog):
             if attempt_environment == "test" else ""
         )
         self.result.setText(
-            f"{environment_text}{method} da fatura no valor de {amount} gerado."
+            f"{environment_text}{method} da fatura no valor de {amount} gerado.{invoice_proration_text(invoice)}"
             f"{reused_text}\nO acesso será renovado somente após a confirmação do Mercado Pago."
         )
         self._show_pix_qr(self._payment_code())

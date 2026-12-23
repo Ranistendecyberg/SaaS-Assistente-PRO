@@ -260,6 +260,36 @@ class BillingDialogTests(unittest.TestCase):
         self.assertIn("R$ 400,00", dialog.result.text())
         self.assertEqual(dialog.pix_button.text(), "Gerar PIX com valor atualizado")
 
+    def test_reload_preserves_payable_pix_with_additional_proration(self):
+        with patch.object(BillingDialog, "_load"):
+            dialog = BillingDialog(
+                MagicMock(), "company-1", "owner", estimated_amount="375.00",
+            )
+        self.addCleanup(dialog.close)
+        dialog._loaded({
+            "payment_environment": "test",
+            "invoices": [{
+                "status": "open",
+                "total_amount": "400.00",
+                "proration_amount": "25.00",
+                "proration_items": [{"days": 10}],
+                "billing_payment_attempts": [{
+                    "id": "pix-fixture",
+                    "payment_method": "pix",
+                    "provider_environment": "test",
+                    "status": "pending",
+                    "payable": True,
+                    "pix_copy_paste": "000201PIX-SINTETICO",
+                }],
+            }],
+        })
+        self.assertEqual(dialog._payment_code(), "000201PIX-SINTETICO")
+        self.assertFalse(dialog.qr_label.isHidden())
+        self.assertIn("R$ 400,00", dialog.result.text())
+        self.assertIn("Proporcional de adicionais: R$ 25,00", dialog.result.text())
+        self.assertEqual(dialog._status_attempt_id, "pix-fixture")
+        dialog.auth.create_company_payment.assert_not_called()
+
     def test_expired_or_cancelled_payment_cannot_be_copied(self):
         for attempt in (
             {"status": "cancelled"},
